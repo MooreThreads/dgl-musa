@@ -4,7 +4,11 @@
  * @brief rowwise sampling
  */
 
+#ifdef DGL_USE_MUSA
+#include <murand_kernel.h>
+#else
 #include <curand_kernel.h>
+#endif
 #include <dgl/array.h>
 #include <dgl/array_iterator.h>
 #include <dgl/random.h>

@@ -20,7 +20,11 @@
 #ifndef DGL_RUNTIME_CUDA_GPU_CACHE_H_
 #define DGL_RUNTIME_CUDA_GPU_CACHE_H_
 
+#ifdef DGL_USE_MUSA
+#include <dgl/runtime/musa_compat.h>
+#else
 #include <cuda_runtime.h>
+#endif
 #include <dgl/array.h>
 #include <dgl/aten/array_ops.h>
 #include <dgl/packed_func_ext.h>

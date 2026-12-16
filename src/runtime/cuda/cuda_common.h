@@ -6,10 +6,14 @@
 #ifndef DGL_RUNTIME_CUDA_CUDA_COMMON_H_
 #define DGL_RUNTIME_CUDA_CUDA_COMMON_H_
 
+#ifdef DGL_USE_MUSA
+#include <dgl/runtime/musa_compat.h>
+#else
 #include <cublas_v2.h>
 #include <cuda_runtime.h>
 #include <curand.h>
 #include <cusparse.h>
+#endif
 #include <dgl/runtime/packed_func.h>
 
 #include <memory>

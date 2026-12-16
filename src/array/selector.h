@@ -12,13 +12,13 @@ namespace dgl {
 
 namespace {
 
-#ifdef __CUDACC__
+#if defined(__CUDACC__) || defined(__MUSACC__)
 #define DGLDEVICE __device__
 #define DGLINLINE __forceinline__
 #else
 #define DGLDEVICE
 #define DGLINLINE inline
-#endif  // __CUDACC__
+#endif  // defined(__CUDACC__) || defined(__MUSACC__)
 
 }  // namespace
 
@@ -31,7 +31,9 @@ template <int target>
 struct Selector {
   template <typename T>
   static DGLDEVICE DGLINLINE T Call(T src, T edge, T dst) {
+#if !defined(__CUDACC__) && !defined(__MUSACC__)
     LOG(INFO) << "Target " << target << " not recognized.";
+#endif
     return src;
   }
 };

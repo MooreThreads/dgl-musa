@@ -6,7 +6,11 @@
  * sampling code rowwise_sampling.cu.
  * @author pengqirong (OPPO), dlasalle and Xin from Nvidia.
  */
+#ifdef DGL_USE_MUSA
+#include <murand_kernel.h>
+#else
 #include <curand_kernel.h>
+#endif
 #include <dgl/random.h>
 #include <dgl/runtime/device_api.h>
 

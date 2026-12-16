@@ -18,6 +18,22 @@
 #include "shared_mem.h"
 
 #ifdef DGL_USE_CUDA
+#ifdef DGL_USE_MUSA
+#include <musa_runtime.h>
+
+// MUSA's bfloat16 C++ definition is only available to mcc.  Host-only DGL
+// translation units only use __half as a dispatch type and can forward-declare
+// it; MUSA 5.2's half header exposes the definition only in MUSA Clang mode.
+#ifdef __MUSACC__
+#define BF16_ENABLED 1
+#include <musa_fp16.h>
+#include <musa_bf16.h>
+#define __nv_bfloat16 __mt_bfloat16
+#else
+#define BF16_ENABLED 0
+struct __half;
+#endif  // __MUSACC__
+#else
 #include <cuda_runtime.h>
 
 #define BF16_ENABLED (defined(CUDART_VERSION) && CUDART_VERSION >= 11000)
@@ -26,6 +42,7 @@
 #if BF16_ENABLED
 #include <cuda_bf16.h>
 #endif  // BF16_ENABLED
+#endif  // DGL_USE_MUSA
 #endif  // DGL_USE_CUDA
 
 // forward declaration

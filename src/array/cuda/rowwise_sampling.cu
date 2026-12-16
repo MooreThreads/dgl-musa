@@ -4,7 +4,11 @@
  * @brief uniform rowwise sampling
  */
 
+#ifdef DGL_USE_MUSA
+#include <murand_kernel.h>
+#else
 #include <curand_kernel.h>
+#endif
 #include <dgl/random.h>
 #include <dgl/runtime/device_api.h>
 #include <dgl/runtime/tensordispatch.h>

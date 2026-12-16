@@ -20,6 +20,9 @@ dgl_option(BUILD_TYPE "Type of the build: dev, dogfood or release" "dev")
 message(STATUS "Build for ${BUILD_TYPE}")
 
 dgl_option(USE_CUDA "Build with CUDA" OFF)
+dgl_option(USE_MUSA "Build with MUSA" OFF)
+dgl_option(MUSA_ARCH "MUSA architecture passed to mcc" "mp_31")
+dgl_option(MUSA_CCCL_PATH "Path to the MUSA CCCL develop-2.8.5 checkout" OFF)
 dgl_option(TORCH_PYTHON_INTERPS "Python interpreter for building sub-components" python3)
 
 # Conda build related options.
@@ -136,6 +139,10 @@ else()
   endif()
 endif()
 
+if(USE_CUDA AND USE_MUSA)
+  message(FATAL_ERROR "USE_CUDA and USE_MUSA are mutually exclusive")
+endif()
+
 if(USE_CUDA)
   message(STATUS "Build with CUDA support")
   project(dgl C CXX)
@@ -145,6 +152,11 @@ if(USE_CUDA)
   cuda_include_directories(BEFORE "${CMAKE_SOURCE_DIR}/third_party/cccl/cub")
   cuda_include_directories(BEFORE "${CMAKE_SOURCE_DIR}/third_party/cccl/libcudacxx/include")
 endif(USE_CUDA)
+
+if(USE_MUSA)
+  message(STATUS "Build with MUSA support")
+  include(cmake/modules/MUSA.cmake)
+endif()
 
 # initial variables
 if(NOT MSVC)
@@ -225,7 +237,7 @@ if(USE_OPENMP)
 endif(USE_OPENMP)
 
 # Configure cuda
-if(USE_CUDA)
+if(USE_CUDA OR USE_MUSA)
   file(GLOB_RECURSE DGL_CUDA_SRC
     src/array/cuda/*.cc
     src/array/cuda/*.cu
@@ -240,9 +252,21 @@ if(USE_CUDA)
     src/graph/transform/cuda/*.cu
     src/graph/sampling/randomwalks/*.cu
   )
+  if(USE_MUSA)
+    # HugeCTR's GPU cache is a CUDA-only optional component and its separate
+    # source/include target is configured only by dgl_config_cuda below.
+    # Keep the minimal MUSA library from accidentally compiling its wrapper.
+    list(FILTER DGL_CUDA_SRC EXCLUDE REGEX "/gpu_cache\\.cu$")
+  endif()
   list(APPEND DGL_SRC ${DGL_CUDA_SRC})
+endif()
+
+if(USE_CUDA)
   dgl_config_cuda(DGL_LINKER_LIBS)
   cuda_add_library(dgl SHARED ${DGL_SRC})
+elseif(USE_MUSA)
+  dgl_config_musa(DGL_LINKER_LIBS "${DGL_CUDA_SRC}")
+  add_library(dgl SHARED ${DGL_SRC})
 else(USE_CUDA)
   add_library(dgl SHARED ${DGL_SRC})
 endif(USE_CUDA)

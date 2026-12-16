@@ -3,7 +3,11 @@
  * @file cuda_device_api.cc
  * @brief GPU specific API
  */
+#ifdef DGL_USE_MUSA
+#include <dgl/runtime/musa_compat.h>
+#else
 #include <cuda_runtime.h>
+#endif
 #include <dgl/runtime/device_api.h>
 #include <dgl/runtime/registry.h>
 #include <dgl/runtime/tensordispatch.h>

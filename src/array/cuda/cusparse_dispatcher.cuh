@@ -7,7 +7,11 @@
 #ifndef DGL_ARRAY_CUDA_CUSPARSE_DISPATCHER_CUH_
 #define DGL_ARRAY_CUDA_CUSPARSE_DISPATCHER_CUH_
 
+#ifdef DGL_USE_MUSA
+#include <musparse.h>
+#else
 #include <cusparse.h>
+#endif
 #include <dgl/runtime/c_runtime_api.h>
 
 #include "bf16.cuh"

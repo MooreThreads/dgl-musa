@@ -4,7 +4,11 @@
  * @brief k-nearest-neighbor (KNN) implementation (cuda)
  */
 
+#ifdef DGL_USE_MUSA
+#include <murand_kernel.h>
+#else
 #include <curand_kernel.h>
+#endif
 #include <dgl/array.h>
 #include <dgl/random.h>
 #include <dgl/runtime/device_api.h>

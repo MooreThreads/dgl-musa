@@ -24,8 +24,10 @@
 
 #include <cmath>
 
-#ifdef __NVCC__
+#if defined(__NVCC__)
 #include <curand_kernel.h>
+#elif defined(__MUSACC__)
+#include <murand_kernel.h>
 #else
 #include <random>
 
@@ -58,7 +60,7 @@ class continuous_seed {
     c[1] = std::sin(pi * r / 2);
   }
 
-#ifdef __CUDA_ARCH__
+#if defined(__CUDA_ARCH__) || defined(__MUSA_ARCH__)
   __device__ inline float uniform(const uint64_t t) const {
     const uint64_t kCurandSeed = 999961;  // Could be any random number.
     curandStatePhilox4_32_10_t rng;
@@ -91,7 +93,7 @@ class continuous_seed {
     }
     return rnd;
   }
-#endif  // __CUDA_ARCH__
+#endif  // defined(__CUDA_ARCH__) || defined(__MUSA_ARCH__)
 };
 
 }  // namespace random

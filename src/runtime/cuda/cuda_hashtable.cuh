@@ -10,7 +10,9 @@
 #include <dgl/runtime/c_runtime_api.h>
 
 #include "cuda_common.h"
+#ifndef DGL_USE_MUSA
 #include "cuda_runtime.h"
+#endif
 
 namespace dgl {
 namespace runtime {

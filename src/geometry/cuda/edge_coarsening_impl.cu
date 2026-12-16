@@ -3,7 +3,11 @@
  * @file geometry/cuda/edge_coarsening_impl.cu
  * @brief Edge coarsening CUDA implementation
  */
+#ifdef DGL_USE_MUSA
+#include <murand_kernel.h>
+#else
 #include <curand_kernel.h>
+#endif
 #include <dgl/array.h>
 #include <dgl/random.h>
 #include <dmlc/thread_local.h>
